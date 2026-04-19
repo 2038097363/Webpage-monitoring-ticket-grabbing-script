@@ -1,0 +1,4 @@
+playwright==1.52.0
+PyYAML==6.0.2
+filelock==3.18.0
+PySide6==6.9.0

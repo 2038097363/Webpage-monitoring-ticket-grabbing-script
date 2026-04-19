@@ -1,0 +1,5 @@
+# Placeholder dependencies for the future iPhone App project.
+# We will refine this list after requestions.md is completed.
+
+PySide6==6.9.0
+PyYAML==6.0.2

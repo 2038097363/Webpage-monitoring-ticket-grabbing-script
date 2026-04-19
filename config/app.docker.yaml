@@ -1,0 +1,112 @@
+app:
+  app_name: web_monitor
+  mode: daemon
+  target_url: ${TARGET_URL:https://m.damai.cn/shows/item.html?itemId=1042605346177}
+  page_ready_selector: body
+  lock_file: data/runtime/app.lock
+  screenshots_dir: logs/screenshots
+
+browser:
+  headless: true
+  slow_mo_ms: 0
+  navigation_timeout_ms: 30000
+  action_timeout_ms: 15000
+  user_data_dir: data/browser_profile
+  storage_state_path: data/storage/session.json
+  ignore_https_errors: true
+  viewport:
+    width: 1440
+    height: 900
+
+runtime:
+  poll_interval_seconds: 2
+  fast_watch_interval_seconds: 0.8
+  poll_jitter_seconds: 0.5
+  reload_interval_seconds: 300
+  keepalive_interval_seconds: 120
+  action_cooldown_seconds: 20
+
+schedule:
+  interval_seconds: 180
+  run_on_startup: true
+  max_cycles: 0
+
+resilience:
+  max_retries: 3
+  retry_base_seconds: 2
+  retry_max_seconds: 20
+  refresh_on_failure: true
+  restart_browser_after_failures: 3
+  screenshot_on_error: true
+
+logging:
+  directory: logs
+  level: INFO
+  file_name: app.log
+  max_bytes: 5242880
+  backup_count: 5
+  console_enabled: true
+
+behavior:
+  pre_action_delay_range:
+    min: 0.2
+    max: 0.5
+  post_action_delay_range:
+    min: 0.2
+    max: 0.6
+  loop_delay_range:
+    min: 0.4
+    max: 1.0
+
+monitor_elements:
+  - name: buy_button
+    selector: "text=立即预定"
+    expect_visible: true
+    expect_enabled: true
+
+# 选择票档页
+monitor_elements:
+  - name: ticket_option
+    selector: "text=看台480元"
+    expect_visible: true
+  - name: buy
+    selector: "text=立即购买"
+    expect_visible: true
+    expect_enabled: true
+
+automation:
+  enabled: false
+  execute_once_per_state: true
+  trigger_on_transition: true
+  trigger_monitor_names:
+    - buy_button
+  steps:
+    - name: click buy
+      action: click
+      selector: "text=立即预定"
+      timeout_ms: 8000
+
+# 选择票档页
+monitor_elements:
+  - name: ticket_option
+    selector: "text=看台480元"
+    expect_visible: true
+  - name: buy
+    selector: "text=确定"
+    expect_visible: true
+    expect_enabled: true
+
+automation_ticket:
+  enabled: true
+  trigger_on_transition: true
+  trigger_monitor_names:
+    - ticket_option
+  steps:
+    - name: select_ticket
+      action: click
+      selector: "text=看台480元"
+      timeout_ms: 8000
+    - name: click_buy
+      action: click
+      selector: "text=确定"
+      timeout_ms: 8000

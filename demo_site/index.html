@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自动化监听演示页</title>
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --panel: #fffdf7;
+      --line: #dfd6c4;
+      --text: #2d2a26;
+      --muted: #776f62;
+      --accent: #166534;
+      --warning: #9a3412;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(22, 101, 52, 0.14), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(154, 52, 18, 0.15), transparent 32%),
+        var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .shell {
+      width: min(920px, 100%);
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(45, 42, 38, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 5vw, 42px);
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .meta {
+      margin-top: 14px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #efe7d6;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      color: #fff;
+      background: var(--warning);
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      background: #9d9488;
+      opacity: 0.72;
+    }
+
+    button[data-state="ready"] {
+      background: var(--accent);
+    }
+
+    .result {
+      min-height: 72px;
+      border-radius: 16px;
+      border: 1px dashed var(--line);
+      background: #fffcf4;
+      padding: 16px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <h1>自动化监听演示页</h1>
+      <p>这个页面专门给浏览器自动化项目做稳定演示。顶部状态标记始终可见，表单提交按钮则会在条件满足后从不可点击切换为可点击。</p>
+      <div class="meta">
+        <span class="badge" id="heartbeat">页面心跳初始化中</span>
+        <span class="badge" id="availability-badge" data-status="ready">当前状态：可点击演示</span>
+        <span class="badge">容器演示站点</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <form id="demo-form">
+        <label>
+          栏目
+          <select id="category" name="category">
+            <option value="">请选择栏目</option>
+            <option value="reminder">提醒专区</option>
+            <option value="notice">通知中心</option>
+            <option value="activity">活动申请</option>
+          </select>
+        </label>
+
+        <label>
+          关键词
+          <input id="keyword" name="keyword" type="text" placeholder="请输入演示关键词">
+        </label>
+
+        <label class="checkbox-row">
+          <input id="agree" name="agree" type="checkbox">
+          我已确认这是本地自动化演示，不会影响其他业务环境
+        </label>
+
+        <button id="submit-btn" type="submit" disabled data-state="locked">等待表单满足条件</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div id="result" class="result">结果面板：等待自动化或手动提交。</div>
+    </section>
+  </main>
+
+  <script>
+    const category = document.getElementById("category");
+    const keyword = document.getElementById("keyword");
+    const agree = document.getElementById("agree");
+    const submitBtn = document.getElementById("submit-btn");
+    const result = document.getElementById("result");
+    const heartbeat = document.getElementById("heartbeat");
+    const form = document.getElementById("demo-form");
+
+    function syncButtonState() {
+      const ready = category.value && keyword.value.trim().length > 0 && agree.checked;
+      submitBtn.disabled = !ready;
+      submitBtn.dataset.state = ready ? "ready" : "locked";
+      submitBtn.textContent = ready ? "现在可以提交" : "等待表单满足条件";
+    }
+
+    function renderHeartbeat() {
+      heartbeat.textContent = `页面心跳 ${new Date().toLocaleTimeString("zh-CN")}`;
+    }
+
+    form.addEventListener("input", syncButtonState);
+    form.addEventListener("change", syncButtonState);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      result.textContent = `提交成功：栏目=${category.value}，关键词=${keyword.value.trim()}，时间=${new Date().toLocaleString("zh-CN")}`;
+    });
+
+    syncButtonState();
+    renderHeartbeat();
+    setInterval(renderHeartbeat, 5000);
+  </script>
+</body>
+</html>

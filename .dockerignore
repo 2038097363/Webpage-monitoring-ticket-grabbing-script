@@ -1,0 +1,12 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.git
+.venv
+venv
+logs
+data/browser_profile
+data/storage
+data/runtime
+

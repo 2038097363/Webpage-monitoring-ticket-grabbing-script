@@ -1,0 +1,27 @@
+name: web-monitor-stack
+
+services:
+  web_monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web-monitor-app
+    restart: unless-stopped
+    command: ["python", "main.py", "--config", "config/app.docker.yaml"]
+    environment:
+      APP_CONFIG_PATH: config/app.docker.yaml
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+      - ./data:/app/data
+    depends_on:
+      - demo_site
+
+  demo_site:
+    image: nginx:1.27-alpine
+    container_name: web-monitor-demo-site
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    volumes:
+      - ./demo_site:/usr/share/nginx/html:ro
